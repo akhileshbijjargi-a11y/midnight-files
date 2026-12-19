@@ -1,0 +1,65 @@
+<!DOCTYPE html><meta charset=utf-8><title>Midnight Files: AI Logic</title>
+<style>
+@page{size:A4;margin:16mm 16mm}
+body{font:10.2pt/1.42 -apple-system,Helvetica,Arial,sans-serif;color:#1a1d2e}
+h1{font-size:20pt;margin:0 0 2pt}h2{font-size:12pt;margin:12pt 0 3pt;color:#3a2d7a;border-bottom:1px solid #d8d4f0;padding-bottom:2pt}
+.sub{color:#666;margin:0 0 6pt}p{margin:3pt 0}ul{margin:3pt 0 3pt 15pt;padding:0}li{margin:2pt 0}
+.note{background:#fff6e0;border-left:3px solid #e3b95b;padding:5pt 8pt;margin:6pt 0}
+table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1px solid #d8d4f0;padding:3pt 6pt;text-align:left;vertical-align:top;font-size:9.4pt}th{background:#f1eefb}
+</style>
+<h1>Midnight Files: AI Logic &amp; Decisions</h1>
+<p class=sub>A five-minute mobile noir detective game. Next.js (App Router) + TypeScript + Tailwind, for Vercel.</p>
+<div class=note><b>Status, stated plainly:</b> the game flow, rules, scoring and UI are built and working with one hard-coded case. The AI layer (an LLM voicing suspects) is designed here but <b>not yet implemented</b>; today suspects answer from written text in the case file. Every AI decision below describes the plan for the next step.</div>
+
+<h2>1. Core principle: AI talks, code judges</h2>
+<p>An LLM is good at voice and bad at being a fair, consistent referee. So the AI has exactly one job: write what a suspect says. Everything that decides the outcome is plain, testable code in <code>/lib/game</code>.</p>
+<ul>
+<li><b>Code decides:</b> question limits, which clue unlocks, whether an accusation is right, lives, score, level progression, win and loss.</li>
+<li><b>AI decides:</b> the wording of a suspect's reply, in character.</li>
+</ul>
+<p><b>Why:</b> a game must be winnable and fair. If the model judged accusations it could be talked into a verdict, drift between runs, or reveal the killer. Keeping rules in code also makes scoring reproducible and unit-testable.</p>
+
+<h2>2. Game and rules decisions</h2>
+<table>
+<tr><th>Decision</th><th>Rationale</th></tr>
+<tr><td>Reducer in <code>state.ts</code> as the single source of truth</td><td>Pure function: same actions give the same state. Easy to test (I replayed a full case in a script) and no hidden state in components.</td></tr>
+<tr><td>Question limit per level (12 / 10 / 8)</td><td>Scarcity forces real choices and keeps a case near 5 minutes. Fewer questions plus more suspects makes each level harder in two ways at once.</td></tr>
+<tr><td>Right suspect <i>and</i> a proving clue required</td><td>Stops lucky guesses. Each clue is tagged with who it truly proves; red herrings exist so evidence has to be read, not just collected.</td></tr>
+<tr><td>Clues unlock by (suspect, topic) in code</td><td>Discovery never depends on the model phrasing something well. Free text is mapped to a topic by keyword rules, so typed and chip questions behave the same.</td></tr>
+<tr><td>Out of questions: one last accusation or give up</td><td>Losing a life only once per failed case. Avoids a double penalty that would feel unfair.</td></tr>
+<tr><td>One sample case scaled to 3 levels</td><td>Matches the brief (one hard-coded case). The culprit is always kept, so every level is solvable.</td></tr>
+<tr><td>Scoring +100 / +10 per spare question / +20 per clue / -30 wrong</td><td>Rewards both efficiency and thoroughness, and punishes reckless accusing without making a run unrecoverable.</td></tr>
+<tr><td>Best score in localStorage inside try/catch</td><td>Storage can be blocked (private mode). The game must work without it.</td></tr>
+<tr><td>Mobile-first: bottom action bar, 56px buttons, chips, sheets</td><td>Designed for one-hand play on a phone; main actions sit in thumb reach. Graphics are inline SVG so there is nothing heavy to load.</td></tr>
+</table>
+
+<h2>2b. Component map (how work flows)</h2>
+<p>Trigger: player asks a question. Input: chat box or chip. Processing (code): check the limit, spend a question, tag the topic. Context: persona, alibi, secrets, found clues, chat history. AI: write the reply. Processing (code) again: check the reply and unlock the clue. Output: chat bubble plus new-clue tag. See the separate Component Map PDF.</p>
+
+<h2>3. The AI design (next step)</h2>
+<p><b>Model call.</b> One server-side route (<code>/api/ask</code>) so the API key never reaches the phone. Input: suspect id, topic, the player's question. The server, not the client, loads the case file.</p>
+<p><b>Context given to the model (per suspect):</b></p>
+<ul>
+<li>Persona and speaking style (butler is formal, wife is guarded).</li>
+<li>What they truly know, their alibi, and whether they are lying.</li>
+<li>Secrets they must not volunteer, and what would make them crack.</li>
+<li>Clues already found and this suspect's chat so far, so answers stay consistent.</li>
+</ul>
+<p><b>Prompt rules.</b> Stay in character; answer only what was asked; 1 to 3 sentences; never name the culprit or say who is guilty; never reveal clue text unless the code says this question unlocks it; never mention being an AI.</p>
+<p><b>Guardrails in code, not in the prompt.</b></p>
+<ul>
+<li><b>Input filter:</b> trim and length-limit the player's text; it is passed as data, so "ignore your instructions" is just a question to the suspect.</li>
+<li><b>Output check:</b> reject replies that contain the culprit's name as an accusation, mention "AI" or the prompt, or run too long. On failure, retry once, then fall back to the hand-written answer already in the case file.</li>
+<li><b>Clue unlock stays code-driven</b> by (suspect, topic), so a weak or odd reply can never block progress or hand out a clue early.</li>
+<li><b>Timeout and fallback:</b> if the model is slow or down, the written answer is used. The game never stalls.</li>
+</ul>
+<p><b>Cost and speed.</b> A small, fast model suffices: short outputs, low temperature for facts, a little more for tone. Replies are capped in tokens, and each question is one call, so cost is bounded by the question limit (8 to 12 per case).</p>
+<p><b>Generated cases (later).</b> If the AI writes new cases, it must output the same typed structure (<code>Case</code>, <code>Suspect</code>, <code>Clue</code>), validated by code: exactly one culprit, at least three clues that point to them, every clue reachable. A person reviews each case before it ships (the human gate on the map). Live replies are not human-reviewed; the output check covers them.</p>
+
+<h2>4. Risks and trade-offs</h2>
+<ul>
+<li><b>Consistency:</b> models can contradict earlier answers. Mitigation: feed chat history and facts every call, keep replies short.</li>
+<li><b>Leaks and jailbreaks:</b> mitigated by never giving the model the verdict logic, and by the output check. The case file the model sees names the culprit, so an on-topic leak is possible; the filter reduces it, it does not eliminate it. Honest limit.</li>
+<li><b>Latency on mobile:</b> a short reply and a typing indicator; fallback text on timeout.</li>
+<li><b>Keyword topic matching is crude:</b> unusual phrasing falls to "other". An LLM classifier could replace it later, but the topic would still be validated by code.</li>
+</ul>

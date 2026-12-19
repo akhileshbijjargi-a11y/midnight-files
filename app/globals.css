@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Midnight noir palette */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-ink: #060914;
+  --color-night: #0d1226;
+  --color-panel: #161d3b;
+  --color-line: #28325f;
+  --color-gold: #e3b95b;
+  --color-blood: #d6505c;
+  --color-mist: #a9b2d8;
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--color-ink);
+  color: #e8ebfa;
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Soft moonlit glow behind the app */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(60% 40% at 50% 0%, rgba(90, 110, 220, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+/* Drifting rain over the whole game */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(105deg, transparent 0 14px, rgba(169, 178, 216, 0.07) 14px 15px);
+  background-size: 120px 120px;
+  animation: rain 0.9s linear infinite;
+}
+@keyframes rain {
+  to { background-position: -40px 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
 }

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 900" font-family="system-ui,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3b95b"/></marker></defs>
+<rect width="1110" height="840" fill="#060914"/>
+<text x="30" y="46" font-size="30" font-weight="800" fill="#e8ebfa">Component Map</text><text x="300" y="46" font-size="17" fill="#a9b2d8">|  Midnight Files: AI suspect interrogation</text>
+<rect x="190" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="265.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Trigger</text>
+<rect x="340" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="415.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Input</text>
+<rect x="490" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="565.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Context</text>
+<rect x="640" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="715.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Processing</text>
+<rect x="790" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="865.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">AI</text>
+<rect x="940" y="64" width="150" height="56" fill="#3a2d7a" stroke="#060914"/><text x="1015.0" y="98.0" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Output</text>
+<rect x="20" y="64" width="170" height="56" fill="#2a2160"/><text x="105.0" y="90.0" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Actor</text><text x="105.0" y="108.0" font-size="12" fill="#cfc6ff" text-anchor="middle">(Role)</text>
+<rect x="20" y="120" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="168.0" font-size="15" font-weight="700" fill="#e8ebfa">Player</text><text x="34" y="186.0" font-size="11.5" fill="#a9b2d8">Detective on a phone</text>
+<rect x="190" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="340" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="490" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="640" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="790" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="940" y="120" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="20" y="220" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="268.0" font-size="15" font-weight="700" fill="#e8ebfa">Game App</text><text x="34" y="286.0" font-size="11.5" fill="#a9b2d8">Next.js UI + reducer</text>
+<rect x="190" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="340" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="490" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="640" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="790" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="940" y="220" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="20" y="320" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="368.0" font-size="15" font-weight="700" fill="#e8ebfa">Rules Engine</text><text x="34" y="386.0" font-size="11.5" fill="#a9b2d8">Plain code, /lib/game</text>
+<rect x="190" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="340" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="490" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="640" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="790" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="940" y="320" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="20" y="420" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="468.0" font-size="15" font-weight="700" fill="#e8ebfa">Context Store</text><text x="34" y="486.0" font-size="11.5" fill="#a9b2d8">Case file + chat memory</text>
+<rect x="190" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="340" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="490" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="640" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="790" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="940" y="420" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="20" y="520" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="568.0" font-size="15" font-weight="700" fill="#e8ebfa">AI Model</text><text x="34" y="586.0" font-size="11.5" fill="#a9b2d8">LLM, suspect voice only</text>
+<rect x="190" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="340" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="490" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="640" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="790" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="940" y="520" width="150" height="100" fill="#0d1230" stroke="#28325f"/>
+<rect x="20" y="620" width="170" height="100" fill="#121935" stroke="#28325f"/><text x="34" y="668.0" font-size="15" font-weight="700" fill="#e8ebfa">Human Review</text><text x="34" y="686.0" font-size="11.5" fill="#a9b2d8">Case author</text>
+<rect x="190" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="340" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="490" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="640" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="790" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<rect x="940" y="620" width="150" height="100" fill="#0b1029" stroke="#28325f"/>
+<path d="M329.0 170.0 L351.0 170.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M415.0 196.0 L415.0 244.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M415.0 296.0 L415.0 370.0 L651.0 370.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M779.0 370.0 L835.0 370.0 L835.0 544.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M629.0 470.0 L680.0 470.0 L680.0 570.0 L801.0 570.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M929.0 570.0 L1015.0 570.0 L1015.0 396.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1015.0 344.0 L1015.0 296.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M565.0 644.0 L565.0 496.0" fill="none" stroke="#e3b95b" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="201.0" y="144.0" width="128" height="52" rx="10" fill="#1b2350" stroke="#5a6bd0" stroke-width="1.5"/>
+<text x="265.0" y="174.0" font-size="12" fill="#e8ebfa" text-anchor="middle">Taps a suspect</text>
+<rect x="351.0" y="144.0" width="128" height="52" rx="10" fill="#1b2350" stroke="#5a6bd0" stroke-width="1.5"/>
+<text x="415.0" y="166.5" font-size="12" fill="#e8ebfa" text-anchor="middle">Types a question</text>
+<text x="415.0" y="181.5" font-size="12" fill="#e8ebfa" text-anchor="middle">or taps a chip</text>
+<rect x="351.0" y="244.0" width="128" height="52" rx="10" fill="#1b2350" stroke="#5a6bd0" stroke-width="1.5"/>
+<text x="415.0" y="266.5" font-size="12" fill="#e8ebfa" text-anchor="middle">Send question +</text>
+<text x="415.0" y="281.5" font-size="12" fill="#e8ebfa" text-anchor="middle">suspect id</text>
+<rect x="651.0" y="344.0" width="128" height="52" rx="10" fill="#3b2a14" stroke="#e3b95b" stroke-width="1.5"/>
+<text x="715.0" y="366.5" font-size="12" fill="#ffe9b0" text-anchor="middle">Check limit, spend</text>
+<text x="715.0" y="381.5" font-size="12" fill="#ffe9b0" text-anchor="middle">1 question, tag topic</text>
+<rect x="501.0" y="444.0" width="128" height="52" rx="10" fill="#1b2350" stroke="#5a6bd0" stroke-width="1.5"/>
+<text x="565.0" y="466.5" font-size="12" fill="#e8ebfa" text-anchor="middle">Persona, alibi, secrets</text>
+<text x="565.0" y="481.5" font-size="12" fill="#e8ebfa" text-anchor="middle">found clues, chat log</text>
+<rect x="801.0" y="544.0" width="128" height="52" rx="10" fill="#2f1f5c" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="865.0" y="566.5" font-size="12" fill="#efe6ff" text-anchor="middle">Write in-character</text>
+<text x="865.0" y="581.5" font-size="12" fill="#efe6ff" text-anchor="middle">reply (no verdicts)</text>
+<rect x="951.0" y="344.0" width="128" height="52" rx="10" fill="#3b2a14" stroke="#e3b95b" stroke-width="1.5"/>
+<text x="1015.0" y="366.5" font-size="12" fill="#ffe9b0" text-anchor="middle">Check reply, unlock</text>
+<text x="1015.0" y="381.5" font-size="12" fill="#ffe9b0" text-anchor="middle">clue by code</text>
+<rect x="951.0" y="244.0" width="128" height="52" rx="10" fill="#14382b" stroke="#4ad19a" stroke-width="1.5"/>
+<text x="1015.0" y="266.5" font-size="12" fill="#d8ffee" text-anchor="middle">Show chat bubble</text>
+<text x="1015.0" y="281.5" font-size="12" fill="#d8ffee" text-anchor="middle">+ new-clue tag</text>
+<rect x="501.0" y="644.0" width="128" height="52" rx="10" fill="#3a1a22" stroke="#f2a43a" stroke-width="2.5"/>
+<text x="565.0" y="666.5" font-size="12" fill="#ffd9a0" text-anchor="middle">Review & approve</text>
+<text x="565.0" y="681.5" font-size="12" fill="#ffd9a0" text-anchor="middle">case file</text>
+<text x="30" y="750" font-size="13" font-weight="700" fill="#e3b95b">Context sources given to the AI:</text><text x="30" y="770" font-size="12.5" fill="#a9b2d8">Suspect persona and alibi, secrets it must not reveal, clues already found, and this suspect&#39;s chat history (from the Context Store row).</text>
+<text x="30" y="796" font-size="13" font-weight="700" fill="#e3b95b">Kept apart from the AI:</text><text x="30" y="816" font-size="12.5" fill="#a9b2d8">Question limits, clue unlocks, accusations, lives and score are plain code in the Rules Engine row. The AI only writes dialogue.</text>
+<text x="30" y="842" font-size="13" font-weight="700" fill="#f2a43a">Human review gate:</text><text x="168" y="842" font-size="12.5" fill="#a9b2d8">a person approves each case file before it ships.</text><text x="30" y="862" font-size="12.5" fill="#a9b2d8">Live replies are not reviewed by a person; the code check on the reply stands in for that.</text>
+</svg>
