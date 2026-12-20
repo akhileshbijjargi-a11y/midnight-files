@@ -11,12 +11,14 @@ export function Button({
   variant = "primary",
   disabled,
   className = "",
+  ariaLabel,
 }: {
   children: ReactNode;
   onClick?: () => void;
   variant?: "primary" | "ghost" | "danger";
   disabled?: boolean;
   className?: string;
+  ariaLabel?: string;
 }) {
   const styles = {
     primary: "bg-gold text-ink active:bg-amber-300",
@@ -27,6 +29,7 @@ export function Button({
     <button
       onClick={onClick}
       disabled={disabled}
+      aria-label={ariaLabel}
       className={`min-h-14 rounded-2xl px-5 text-base font-semibold transition disabled:opacity-40 ${styles} ${className}`}
     >
       {children}

@@ -3,7 +3,8 @@
 // Bottom sheets: the notebook (clue list) and the accusation flow.
 
 import { useState } from "react";
-import type { GameState } from "@/lib/game/state";
+import type { GameAction, GameState } from "@/lib/game/state";
+import { SCORE } from "@/lib/game/rules";
 import { Icon } from "./art";
 import { Button, Portrait } from "./ui";
 
@@ -85,6 +86,53 @@ export function Accuse({
           </div>
         </>
       )}
+    </Sheet>
+  );
+}
+
+/** Sergeant Pike, the AI hint agent. Each hint costs points and there are only a few per case. */
+export function Pike({
+  state, dispatch, onClose,
+}: { state: GameState; dispatch: (a: GameAction) => void; onClose: () => void }) {
+  const [loading, setLoading] = useState(false);
+
+  async function ask() {
+    if (loading || state.hintsLeft <= 0) return;
+    setLoading(true);
+    dispatch({ type: "HINT_USED" });
+    let text = "Keep your eyes open, rookie.";
+    try {
+      const res = await fetch("/api/hint", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          level: state.level,
+          foundClueIds: state.foundClueIds,
+          questionedIds: Object.keys(state.chats),
+          questionsLeft: state.questionsLeft,
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (res.ok) text = (await res.json()).text;
+    } catch {
+      // keep the default line
+    }
+    dispatch({ type: "HINT_REPLY", text });
+    setLoading(false);
+  }
+
+  return (
+    <Sheet title="Sergeant Pike" onClose={onClose}>
+      <p className="mb-3 text-sm text-mist">Your partner on the force. He only knows what you have found, so he can&apos;t give away the killer.</p>
+      <div className="space-y-2 overflow-y-auto">
+        {state.hints.map((h, i) => (
+          <div key={i} className="rounded-2xl rounded-bl-sm border border-line bg-panel p-3 text-[15px]">{h}</div>
+        ))}
+        {loading && <div className="animate-pulse text-mist">Pike is thinking…</div>}
+      </div>
+      <Button className="mt-3 w-full" disabled={loading || state.hintsLeft <= 0} onClick={ask}>
+        {state.hintsLeft > 0 ? `Ask for a hint (${SCORE.hint} pts, ${state.hintsLeft} left)` : "No hints left"}
+      </Button>
     </Sheet>
   );
 }

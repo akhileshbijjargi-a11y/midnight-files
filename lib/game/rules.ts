@@ -18,6 +18,7 @@ export const LEVELS: Record<
 
 export const MAX_LEVEL: LevelNumber = 3;
 export const STARTING_LIVES = 3;
+export const HINTS_PER_CASE = 2;
 
 /** Score values. */
 export const SCORE = {
@@ -25,6 +26,7 @@ export const SCORE = {
   perUnusedQuestion: 10,
   perClue: 20,
   wrongAccusation: -30,
+  hint: -15,
 } as const;
 
 /**

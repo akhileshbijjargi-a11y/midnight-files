@@ -8,13 +8,13 @@ import { createInitialState, gameReducer } from "@/lib/game/state";
 import { loadBestScore, saveBestScore } from "@/lib/storage";
 import { Chat, SuspectList } from "./Interrogation";
 import { Briefing, EndScreen, LevelComplete, VerdictScreen, Welcome } from "./Screens";
-import { Accuse, Notebook } from "./Sheets";
+import { Accuse, Notebook, Pike } from "./Sheets";
 import { Icon } from "./art";
 import { Button, Hearts } from "./ui";
 
 export default function Game() {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState);
-  const [sheet, setSheet] = useState<"notebook" | "accuse" | null>(null);
+  const [sheet, setSheet] = useState<"notebook" | "accuse" | "pike" | null>(null);
   const [best, setBest] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
 
@@ -79,9 +79,13 @@ export default function Game() {
           <Icon name="notebook" className="mr-2 inline h-5 w-5" />Notebook ({state.foundClueIds.length})
         </Button>
         <Button variant="danger" className="flex-1" onClick={() => setSheet("accuse")}><Icon name="scales" className="mr-2 inline h-5 w-5" />Accuse</Button>
+        <Button variant="ghost" className="px-4" onClick={() => setSheet("pike")} ariaLabel="Hint from Sergeant Pike">
+          <Icon name="search" className="inline h-5 w-5" /> {state.hintsLeft}
+        </Button>
       </footer>
 
       {sheet === "notebook" && <Notebook state={state} onClose={() => setSheet(null)} />}
+      {sheet === "pike" && <Pike state={state} dispatch={dispatch} onClose={() => setSheet(null)} />}
       {sheet === "accuse" && (
         <Accuse
           state={state}

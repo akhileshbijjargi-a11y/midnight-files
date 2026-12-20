@@ -4,6 +4,7 @@ import {
   LEVELS,
   MAX_LEVEL,
   SCORE,
+  HINTS_PER_CASE,
   STARTING_LIVES,
   buildCaseForLevel,
   scoreSolvedCase,
@@ -54,6 +55,9 @@ export interface GameState {
   pending: { suspectId: string; token: number } | null;
   /** Wrong accusations in this case: used to ease the AI's difficulty. */
   wrongThisCase: number;
+  /** Hints Sergeant Pike can still give in this case, and the ones already given. */
+  hintsLeft: number;
+  hints: string[];
 }
 
 export type GameAction =
@@ -64,6 +68,8 @@ export type GameAction =
   | { type: "ASK"; text: string; token: number; topic?: QuestionTopic }
   | { type: "REPLY"; suspectId: string; token: number; text: string; clueId: string | null; source: "ai" | "fallback" }
   | { type: "ACCUSE"; suspectId: string; clueId: string }
+  | { type: "HINT_USED" }
+  | { type: "HINT_REPLY"; text: string }
   | { type: "GIVE_UP" }
   | { type: "CONTINUE" }
   | { type: "NEXT_LEVEL" }
@@ -82,6 +88,8 @@ function caseFields(level: LevelNumber) {
     verdict: null,
     pending: null,
     wrongThisCase: 0,
+    hintsLeft: HINTS_PER_CASE,
+    hints: [],
   };
 }
 
@@ -180,6 +188,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           : { kind: "wrong", message: "The evidence doesn't hold up. Keep digging with the questions you have left." },
       };
     }
+
+    // Ask Sergeant Pike for a hint: limited per case, and it costs points.
+    case "HINT_USED":
+      if (state.phase !== "interrogating" || state.hintsLeft <= 0) return state;
+      return { ...state, hintsLeft: state.hintsLeft - 1, score: state.score + SCORE.hint };
+
+    case "HINT_REPLY":
+      return { ...state, hints: [...state.hints, action.text] };
 
     // Give up once questions run out: lose a life, case goes cold.
     case "GIVE_UP":

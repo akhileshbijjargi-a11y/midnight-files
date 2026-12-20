@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answerQuestion, type AskInput } from "../lib/ai/answer";
 import { checkReply } from "../lib/ai/guard";
+import { checkHint, fallbackHint, getHint, hintContext } from "../lib/ai/hint";
 import { retrieveFacts } from "../lib/ai/retrieve";
 import { buildCaseForLevel } from "../lib/game/rules";
 import { createInitialState, gameReducer as r, type GameState } from "../lib/game/state";
@@ -110,4 +111,35 @@ test("reducer: running out of lives loses the run", () => {
     s = r(s, { type: "CONTINUE" });
   }
   assert.equal(s.phase, "lost");
+});
+
+const hintIn = { level: 3 as const, foundClueIds: [], questionedIds: [], questionsLeft: 8 };
+
+test("hint agent: context never contains the killer or secret facts", () => {
+  const { system, prompt } = hintContext(c, hintIn);
+  const all = (system + prompt).toLowerCase();
+  assert.ok(!all.includes("embezzl"));
+  assert.ok(!all.includes("private truth"));
+  assert.ok(!all.includes("culprit"));
+});
+
+test("hint agent: guard rejects naming the killer; fallback is used", async () => {
+  assert.equal(checkHint("Marcus is the killer, rookie.", c), false);
+  const bad = await getHint(c, hintIn, async () => "Marcus did it, obviously.");
+  assert.equal(bad.source, "fallback");
+  const good = await getHint(c, hintIn, async () => "Talk to the butler, rookie. Staff notice things.");
+  assert.equal(good.source, "ai");
+  const down = await getHint(c, hintIn, async () => { throw new Error("x"); });
+  assert.equal(down.text, fallbackHint(c, hintIn));
+});
+
+test("reducer: hints cost 15, are limited to 2 per case", () => {
+  let s = inGame();
+  s = r(s, { type: "HINT_USED" });
+  s = r(s, { type: "HINT_USED" });
+  s = r(s, { type: "HINT_USED" });
+  assert.equal(s.hintsLeft, 0);
+  assert.equal(s.score, -30);
+  s = r(s, { type: "HINT_REPLY", text: "Talk to the butler." });
+  assert.deepEqual(s.hints, ["Talk to the butler."]);
 });

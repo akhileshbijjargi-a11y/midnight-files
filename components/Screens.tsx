@@ -40,6 +40,7 @@ export function Welcome({ best, onStart }: { best: number; onStart: () => void }
           <li><Icon name="search" className="mr-1 inline h-4 w-4 text-gold" /> Tap a suspect to question them. Type, or tap a quick question.</li>
           <li><Icon name="question" className="mr-1 inline h-4 w-4 text-gold" /> Every question uses one from your limit.</li>
           <li><Icon name="notebook" className="mr-1 inline h-4 w-4 text-gold" /> Clues land in your notebook. Open it anytime.</li>
+          <li><Icon name="search" className="mr-1 inline h-4 w-4 text-gold" /> Stuck? Sergeant Pike, your AI partner, gives hints for a price.</li>
           <li><Icon name="scales" className="mr-1 inline h-4 w-4 text-gold" /> Tap Accuse, pick a suspect, then one clue as proof.</li>
         </ul>
       </Card>
@@ -58,6 +59,7 @@ export function Welcome({ best, onStart }: { best: number; onStart: () => void }
           <li>+{SCORE.perUnusedQuestion} per unused question</li>
           <li>+{SCORE.perClue} per clue found</li>
           <li>{SCORE.wrongAccusation} per wrong accusation</li>
+          <li>{SCORE.hint} per hint from Sergeant Pike (2 per case)</li>
         </ul>
       </Card>
     </Page>
