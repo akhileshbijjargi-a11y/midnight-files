@@ -29,6 +29,8 @@ export interface ChatMessage {
   text: string;
   /** Set on a suspect reply that revealed a new clue. */
   clueId?: string;
+  /** Where a suspect reply came from: the AI model, or the offline written answer. */
+  source?: "ai" | "fallback";
 }
 
 /** Result of an accusation (or giving up). */
@@ -49,6 +51,10 @@ export interface GameState {
   chats: Record<string, ChatMessage[]>;
   foundClueIds: string[];
   verdict: Verdict | null;
+  /** A question waiting for the AI's reply (token lets us ignore stale replies). */
+  pending: { suspectId: string; token: number } | null;
+  /** Wrong accusations in this case: used to ease the AI's difficulty. */
+  wrongThisCase: number;
 }
 
 export type GameAction =
@@ -56,7 +62,8 @@ export type GameAction =
   | { type: "BEGIN_CASE" }
   | { type: "OPEN_SUSPECT"; suspectId: string }
   | { type: "CLOSE_SUSPECT" }
-  | { type: "ASK"; text: string; topic?: QuestionTopic }
+  | { type: "ASK"; text: string; token: number; topic?: QuestionTopic }
+  | { type: "REPLY"; suspectId: string; token: number; text: string; clueId: string | null; source: "ai" | "fallback" }
   | { type: "ACCUSE"; suspectId: string; clueId: string }
   | { type: "GIVE_UP" }
   | { type: "CONTINUE" }
@@ -74,6 +81,8 @@ function caseFields(level: LevelNumber) {
     chats: {},
     foundClueIds: [],
     verdict: null,
+    pending: null,
+    wrongThisCase: 0,
   };
 }
 
@@ -97,37 +106,48 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "CLOSE_SUSPECT":
       return { ...state, activeSuspectId: null };
 
-    // Ask a suspect a question: costs one question, may reveal a clue.
+    // Ask a suspect a question: spends one question now; the AI's reply
+    // arrives later as a REPLY action.
     case "ASK": {
-      if (state.phase !== "interrogating" || state.questionsLeft <= 0) return state;
+      if (state.phase !== "interrogating" || state.questionsLeft <= 0 || state.pending) return state;
       const suspect = state.currentCase.suspects.find((s) => s.id === state.activeSuspectId);
       const text = action.text.trim();
       if (!suspect || !text) return state;
-
-      const topic = action.topic ?? detectTopic(text);
-      const clue = state.currentCase.clues.find(
-        (c) => c.foundFrom.suspectId === suspect.id && c.foundFrom.topic === topic,
-      );
-      const isNew = !!clue && !state.foundClueIds.includes(clue.id);
-
       const history = state.chats[suspect.id] ?? [];
-      const n = history.length;
-      const messages: ChatMessage[] = [
-        ...history,
-        { id: `${suspect.id}-${n}`, from: "player", text },
-        { id: `${suspect.id}-${n + 1}`, from: "suspect", text: suspect.answers[topic], clueId: isNew ? clue!.id : undefined },
-      ];
       return {
         ...state,
         questionsLeft: state.questionsLeft - 1,
-        chats: { ...state.chats, [suspect.id]: messages },
+        pending: { suspectId: suspect.id, token: action.token },
+        chats: {
+          ...state.chats,
+          [suspect.id]: [...history, { id: `${suspect.id}-${history.length}`, from: "player", text }],
+        },
+      };
+    }
+
+    // The suspect's answer arrived. Ignored if the case has moved on.
+    case "REPLY": {
+      if (!state.pending || state.pending.token !== action.token) return state;
+      const clue = action.clueId ? state.currentCase.clues.find((c) => c.id === action.clueId) : undefined;
+      const isNew = !!clue && !state.foundClueIds.includes(clue.id);
+      const history = state.chats[action.suspectId] ?? [];
+      return {
+        ...state,
+        pending: null,
+        chats: {
+          ...state.chats,
+          [action.suspectId]: [
+            ...history,
+            { id: `${action.suspectId}-${history.length}`, from: "suspect", text: action.text, clueId: isNew ? clue!.id : undefined, source: action.source },
+          ],
+        },
         foundClueIds: isNew ? [...state.foundClueIds, clue!.id] : state.foundClueIds,
       };
     }
 
     // Accuse a suspect using one clue as proof.
     case "ACCUSE": {
-      if (state.phase !== "interrogating") return state;
+      if (state.phase !== "interrogating" || state.pending) return state;
       const { currentCase } = state;
       const clue = currentCase.clues.find((c) => c.id === action.clueId);
       if (!clue || !state.foundClueIds.includes(clue.id)) return state;
@@ -154,6 +174,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         phase: "verdict",
         lives: state.lives - 1,
+        wrongThisCase: state.wrongThisCase + 1,
         score: state.score + SCORE.wrongAccusation,
         verdict: outOfQuestions
           ? { kind: "failed", message: "The accusation fell apart and you have no questions left. The case goes cold." }

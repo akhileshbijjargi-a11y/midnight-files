@@ -3,7 +3,9 @@
 // The interrogation screen: pick a suspect, then chat with them.
 
 import { useEffect, useRef, useState } from "react";
+import { askSuspect } from "@/lib/ai/client";
 import { QUICK_QUESTIONS } from "@/lib/game/rules";
+import type { QuestionTopic } from "@/lib/types";
 import type { GameAction, GameState } from "@/lib/game/state";
 import { Icon } from "./art";
 import { Button, Portrait } from "./ui";
@@ -40,11 +42,29 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const noQuestions = state.questionsLeft <= 0;
+  const busy = !!state.pending;
+
+  // Ask: spend the question now, then wait for the AI suspect's reply.
+  async function ask(question: string, topic?: QuestionTopic) {
+    if (busy || noQuestions || !question.trim()) return;
+    const token = Date.now();
+    const history = messages.map((m) => ({ from: m.from, text: m.text }));
+    dispatch({ type: "ASK", text: question, topic, token });
+    const result = await askSuspect(state.currentCase, {
+      question,
+      topic,
+      suspectId: suspect.id,
+      level: state.level,
+      struggling: state.lives <= 1 || state.wrongThisCase > 0,
+      history,
+    });
+    dispatch({ type: "REPLY", suspectId: suspect.id, token, text: result.reply, clueId: result.clueId, source: result.source });
+  }
 
   // Keep the newest message in view.
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+  }, [messages.length, busy]);
 
   return (
     <div className="flex h-full flex-col">
@@ -69,10 +89,18 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
               <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] ${mine ? "rounded-br-sm bg-gold text-ink" : "rounded-bl-sm border border-line bg-panel"}`}>
                 {m.text}
               </div>
+              {!mine && m.source === "ai" && <span className="mt-0.5 text-[10px] tracking-widest text-mist/70 uppercase">AI suspect</span>}
               {clue && <div className="mt-1 rounded-full bg-gold/15 px-3 py-1 text-xs text-gold"><Icon name="pin" className="mr-1 inline h-3.5 w-3.5" />New clue: {clue.title}</div>}
             </div>
           );
         })}
+        {busy && (
+          <div className="flex items-start">
+            <div className="rounded-2xl rounded-bl-sm border border-line bg-panel px-4 py-3 text-mist" aria-label="Suspect is thinking">
+              <span className="animate-pulse">● ● ●</span>
+            </div>
+          </div>
+        )}
         <div ref={endRef} />
       </div>
 
@@ -87,8 +115,9 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
             {QUICK_QUESTIONS.map((q) => (
               <button
                 key={q.text}
-                onClick={() => dispatch({ type: "ASK", text: q.text, topic: q.topic })}
-                className="min-h-12 shrink-0 rounded-full border border-line bg-panel px-4 text-sm active:bg-line"
+                disabled={busy}
+                onClick={() => ask(q.text, q.topic)}
+                className="min-h-12 shrink-0 rounded-full border border-line bg-panel px-4 text-sm active:bg-line disabled:opacity-40"
               >
                 {q.text}
               </button>
@@ -98,8 +127,8 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
             className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!text.trim()) return;
-              dispatch({ type: "ASK", text });
+              if (!text.trim() || busy) return;
+              ask(text);
               setText("");
             }}
           >
@@ -109,7 +138,7 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
               placeholder="Type a question…"
               className="min-h-14 min-w-0 flex-1 rounded-2xl border border-line bg-night px-4 text-base outline-none focus:border-gold"
             />
-            <Button disabled={!text.trim()} className="px-6">Ask</Button>
+            <Button disabled={!text.trim() || busy} className="px-6">Ask</Button>
           </form>
         </>
       )}

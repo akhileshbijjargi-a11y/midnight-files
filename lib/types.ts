@@ -20,13 +20,28 @@ export interface Clue {
   id: string;
   title: string;
   detail: string;
-  /** Asking this suspect this topic reveals the clue. */
-  foundFrom: { suspectId: string; topic: QuestionTopic };
   /**
    * If set, the clue genuinely proves this suspect did it.
    * Clues without it are red herrings or merely circumstantial.
    */
   pointsTo?: string;
+}
+
+/**
+ * One entry in a suspect's knowledge base (the documents the AI retrieves from).
+ * Facts are written in the suspect's own voice.
+ */
+export interface Fact {
+  id: string;
+  text: string; // what the suspect would say, in character
+  topic: QuestionTopic; // which kind of question this answers
+  keywords: string[]; // words that make this fact relevant to a question
+  /** If set, sharing this fact unlocks this clue (decided by code, not the AI). */
+  clueId?: string;
+  /** Words at least one of which the reply must contain for the clue to unlock. */
+  proof?: string[];
+  /** Private truth: given to the AI as secret knowledge, never retrievable. */
+  secret?: boolean;
 }
 
 /** A person of interest. */
@@ -35,8 +50,14 @@ export interface Suspect {
   name: string;
   role: string; // one-line description shown on the case card
   initials: string; // used by the portrait placeholder
-  /** What the suspect says for each question topic. */
+  /** Canned answers per topic: the offline fallback when the AI is unavailable. */
   answers: Record<QuestionTopic, string>;
+  /** Personality and speaking style, fed to the AI. */
+  persona: string;
+  /** True for the killer: the AI is told to deflect and lie. */
+  guilty?: boolean;
+  /** The suspect's knowledge base for retrieval (RAG). */
+  facts: Fact[];
 }
 
 /** A full playable case. */

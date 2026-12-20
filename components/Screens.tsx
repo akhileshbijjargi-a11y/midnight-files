@@ -31,6 +31,10 @@ export function Welcome({ best, onStart }: { best: number; onStart: () => void }
         {best > 0 && <p className="mt-3 text-sm text-gold">Best score: {best}</p>}
       </div>
       <Card>
+        <h2 className="font-semibold text-gold">You vs the AI suspects</h2>
+        <p className="mt-2 text-sm text-mist">Every suspect is an AI that answers from its own case notes. The killer is told to deflect and lie. The higher the level, the more evasive they get, and if you struggle they loosen up a little.</p>
+      </Card>
+      <Card>
         <h2 className="font-semibold text-gold">How to play</h2>
         <ul className="mt-2 space-y-1.5 text-sm text-mist">
           <li><Icon name="search" className="mr-1 inline h-4 w-4 text-gold" /> Tap a suspect to question them. Type, or tap a quick question.</li>

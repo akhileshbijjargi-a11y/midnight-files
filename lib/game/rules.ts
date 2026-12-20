@@ -39,7 +39,9 @@ export function buildCaseForLevel(level: LevelNumber): Case {
   const chosen = new Set([culprit.id, ...innocents.slice(0, cfg.suspects - 1).map((s) => s.id)]);
   // Keep the original ordering so the culprit isn't always first.
   const suspects = SAMPLE_CASE.suspects.filter((s) => chosen.has(s.id));
-  const clues = SAMPLE_CASE.clues.filter((c) => chosen.has(c.foundFrom.suspectId));
+  // Keep only clues that some remaining suspect can actually reveal.
+  const reachable = new Set(suspects.flatMap((s) => s.facts.map((f) => f.clueId)));
+  const clues = SAMPLE_CASE.clues.filter((c) => reachable.has(c.id));
   return { ...SAMPLE_CASE, level, suspects, clues, questionLimit: cfg.questions };
 }
 

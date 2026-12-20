@@ -2,6 +2,7 @@
 // (see buildCaseForLevel in lib/game/rules.ts), always keeping the culprit.
 
 import type { Case } from "../types";
+import { KNOWLEDGE } from "./knowledge";
 
 // Suspect order matters: lower levels take suspects from the front of the list.
 export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
@@ -23,6 +24,7 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
   suspects: [
     {
       id: "marcus",
+      ...KNOWLEDGE.marcus,
       name: "Marcus Hale",
       role: "Business partner",
       initials: "MH",
@@ -38,6 +40,7 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
     },
     {
       id: "tomas",
+      ...KNOWLEDGE.tomas,
       name: "Tomas Reed",
       role: "Butler",
       initials: "TR",
@@ -54,6 +57,7 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
     },
     {
       id: "clara",
+      ...KNOWLEDGE.clara,
       name: "Clara Vale",
       role: "Wife of the victim",
       initials: "CV",
@@ -71,6 +75,7 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
     },
     {
       id: "iris",
+      ...KNOWLEDGE.iris,
       name: "Dr. Iris Wen",
       role: "Family physician",
       initials: "IW",
@@ -86,6 +91,7 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
     },
     {
       id: "nora",
+      ...KNOWLEDGE.nora,
       name: "Nora Finch",
       role: "Niece",
       initials: "NF",
@@ -105,40 +111,34 @@ export const SAMPLE_CASE: Omit<Case, "level" | "questionLimit"> = {
       id: "cufflink",
       title: "Monogrammed cufflink",
       detail: "Gold, engraved M.H., found under the desk after the murder — not there at 9:30 PM.",
-      foundFrom: { suspectId: "tomas", topic: "witnessed" },
       pointsTo: "marcus",
     },
     {
       id: "ledger",
       title: "Missing £40,000",
       detail: "The company ledger shows £40,000 gone. Edmund had discovered it.",
-      foundFrom: { suspectId: "tomas", topic: "relationship" },
       pointsTo: "marcus",
     },
     {
       id: "dark-billiards",
       title: "Dark billiard room",
       detail: "Clara saw the billiard room in darkness at 10 PM, contradicting Marcus's alibi.",
-      foundFrom: { suspectId: "clara", topic: "witnessed" },
       pointsTo: "marcus",
     },
     {
       id: "sister-letter",
       title: "Letter to Clara's sister",
       detail: "Clara planned to leave Edmund. Sad, but not proof of murder.",
-      foundFrom: { suspectId: "clara", topic: "activity" },
     },
     {
       id: "argument",
       title: "Shouting in the hall",
       detail: "Dr. Wen heard Edmund and Marcus arguing about 'the books' at 9:45 PM. Suggestive only.",
-      foundFrom: { suspectId: "iris", topic: "witnessed" },
     },
     {
       id: "phone-log",
       title: "Nora's phone log",
       detail: "Nora was on a call from 9:40 to 10:30 PM. A firm alibi.",
-      foundFrom: { suspectId: "nora", topic: "whereabouts" },
     },
   ],
 };
