@@ -1,11 +1,11 @@
 // POST /api/hint: Sergeant Pike, the hint agent (see lib/ai/hint.ts).
 
 import { generateText } from "ai";
+import { getModel } from "@/lib/ai/model";
 import { fallbackHint, getHint, type HintInput } from "@/lib/ai/hint";
 import { buildCaseForLevel, type LevelNumber } from "@/lib/game/rules";
 
 export const maxDuration = 30;
-const MODEL = process.env.AI_MODEL ?? "anthropic/claude-haiku-5-5";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   try {
     return Response.json(
       await getHint(c, input, async (system, prompt) => {
-        const { text } = await generateText({ model: MODEL, system, prompt, maxOutputTokens: 120, temperature: 0.8, abortSignal: AbortSignal.timeout(9000) });
+        const { text } = await generateText({ model: getModel(), system, prompt, maxOutputTokens: 120, temperature: 0.8, abortSignal: AbortSignal.timeout(9000) });
         return text;
       }),
     );

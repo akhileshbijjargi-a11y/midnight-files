@@ -3,12 +3,12 @@
 // Vercel deployment it uses the project's OIDC token, so there is no key.
 
 import { generateText } from "ai";
+import { getModel } from "@/lib/ai/model";
 import { answerQuestion, fallbackAnswer, type AskInput } from "@/lib/ai/answer";
 import { buildCaseForLevel, type LevelNumber } from "@/lib/game/rules";
 
 export const maxDuration = 30;
 
-const MODEL = process.env.AI_MODEL ?? "anthropic/claude-haiku-5-5";
 const TOPICS = ["whereabouts", "witnessed", "relationship", "activity", "other"];
 
 export async function POST(request: Request) {
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   try {
     const result = await answerQuestion(c, input, async (system, prompt) => {
       const { text } = await generateText({
-        model: MODEL,
+        model: getModel(),
         system,
         prompt,
         maxOutputTokens: 160,
