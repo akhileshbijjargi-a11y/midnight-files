@@ -4,6 +4,13 @@
 import { fallbackAnswer, type AskInput, type AskResult } from "./answer";
 import type { Case } from "../types";
 
+// A counter that lives for the whole page session, so every question gets a unique token.
+let counter = 0;
+export function nextToken(): number {
+  counter += 1;
+  return counter;
+}
+
 export async function askSuspect(c: Case, input: AskInput): Promise<AskResult> {
   try {
     const res = await fetch("/api/ask", {

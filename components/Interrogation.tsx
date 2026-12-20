@@ -3,7 +3,7 @@
 // The interrogation screen: pick a suspect, then chat with them.
 
 import { useEffect, useRef, useState } from "react";
-import { askSuspect } from "@/lib/ai/client";
+import { askSuspect, nextToken } from "@/lib/ai/client";
 import { QUICK_QUESTIONS } from "@/lib/game/rules";
 import type { QuestionTopic } from "@/lib/types";
 import type { GameAction, GameState } from "@/lib/game/state";
@@ -47,7 +47,7 @@ export function Chat({ state, dispatch }: { state: GameState; dispatch: (a: Game
   // Ask: spend the question now, then wait for the AI suspect's reply.
   async function ask(question: string, topic?: QuestionTopic) {
     if (busy || noQuestions || !question.trim()) return;
-    const token = Date.now();
+    const token = nextToken();
     const history = messages.map((m) => ({ from: m.from, text: m.text }));
     dispatch({ type: "ASK", text: question, topic, token });
     const result = await askSuspect(state.currentCase, {

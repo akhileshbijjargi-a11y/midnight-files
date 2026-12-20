@@ -6,7 +6,6 @@ import {
   SCORE,
   STARTING_LIVES,
   buildCaseForLevel,
-  detectTopic,
   scoreSolvedCase,
   type LevelNumber,
   type ScoreBreakdown,
